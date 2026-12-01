@@ -10,7 +10,6 @@ website:
     left:
       - href: index.qmd
         text: Home
-      - about.qmd
       - mini_proj_one_kunsang.qmd
       - choropleths.qmd
 

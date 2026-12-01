@@ -1,0 +1,12 @@
+---
+title: "Sorry, it's not here!"
+format: 
+  html:
+    code-overflow: wrap
+---
+
+Currently this site is very bare-bones, so it probably doesn't have whatever it is you're looking for. Whoops?
+
+Feel free to contact me if you think this is a mistake. Ways to reach me are on the homepage of this website! 
+
+Here are some emojis for your troubles: 😎🪼🦔👽🤖👾🎡👑💎⛓️
