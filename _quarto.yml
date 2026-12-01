@@ -15,7 +15,7 @@ website:
   page-footer:
     right: |
       Made with R and [Quarto!](https://quarto.org/)<br>
-      [Source Code at GitHub](https://github.com/kunsan2/SDS264_F26/tree/main/docs
+      [Source Code at GitHub](https://github.com/kunsan2/SDS264_F26/tree/main/docs)
 
 format:
   html:

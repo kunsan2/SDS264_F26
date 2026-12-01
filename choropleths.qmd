@@ -38,8 +38,15 @@ states <- read_sf("https://rstudio.github.io/leaflet/json/us-states.geojson")
 
 ```
 
+Let's take a look through some grisly choropleth maps! I've pulled data from both the [`usdata`](https://cran.r-project.org/web/packages/usdata/readme/README.html) R package as well as the World Population Review's [gun laws by state information](https://worldpopulationreview.com/state-rankings/strictest-gun-laws-by-state) to create 2 pairs of informative plots to look at. 
+
+# Numeric Data:
 ## Murder Rates in the United States
-# Numeric Data
+
+First, our numeric data. The package `usdata` has a myriad of interesting United States-specific information like airline delays, governmental election results, temperature data, and more! But I chose to focus on the dataset called `state_stats` which comes pre-loaded with [all sorts of interesting columns](https://search.r-project.org/CRAN/refmans/usdata/html/state_stats.html), one of them being about the murder rates per 100,000 people by each state. 
+
+`usdata` lists its source for numeric data from [Census Quick Facts](https://www.census.gov/quickfacts/US) as created by the United States Census Bureau. 
+
 
 ```{r}
 #| include: FALSE
@@ -73,6 +80,10 @@ states_sf <-
   select(3, 2)
 ```
 
+### Murder Rates: Static Plot
+
+I started with a static plot, because they're a lot easier to run and make bug-fixes for. Using the `sf` package, we see:
+
 ```{r, fig.cap = "The murder rates per 100,000 people across the contiguous United States. Data was sourced from Census Quick Facts. It appears more states in the South have higher murder rates than the North."}
 #| message: FALSE
 #| echo: FALSE
@@ -100,6 +111,13 @@ full_num_sf |>
   theme_calc()
 ```
 
+Montana, Kansas, and Kentucky appear to lack data about their murder rates, but we can see that otherwise, the Northwest appears to have far fewer murders per 100 thousand individuals compared to the South and Southeast. This could be due to a number of factors- population sizes, lack of strict policies, or poverty just to name a few. But before we delve into one of the reasons this might be the case, let's see how the map looks once it's interactive!
+
+
+### Murder Rates: Interactive Plot
+
+Using the `leaflet` package, we can make an interactive version of our above map!
+
 ```{r}
 #| message: FALSE
 #| include: FALSE
@@ -113,7 +131,6 @@ states_num <- states |>
   select(id, state, murder, geometry, long, lat) |>
   filter(state != "puerto rico", state != "district of columbia")
 ```
-
 
 ```{r}
 #| warning: FALSE
@@ -157,10 +174,24 @@ leaflet(states_num) |>
     position = "bottomright")
 ```
 
+Isn't that neat? 
 
+Now moving on to our other set of data...
 
-## Gun Law  in the United States
-# Categorical Data
+# Categorical Data:
+## Gun Law in the United States
+
+The [*Giffords*](https://giffords.org/) organization seeks to end gun violence across the United States by ending the stranglehold that gun lobbyist groups have on our nation's government. So, they created a ['scorecard'](https://giffords.org/lawcenter/resources/scorecard/) to grade each state on how effective their policies are at reducing gun violence. 
+
+After each state had been scored, they received a ranking of 1-50 (for each state)! I decided that to make these into readable categories, I would sort these rankings into 5 groups of 10. 
+
+The states who ranked 1-10: Extremely Restrictive
+The states who ranked 11-20: Very Restrictive
+The states who ranked 21-30: Somewhat Restrictive
+The states who ranked 31-40: Slightly Restrictive
+The states who ranked 41-50: Least Restrictive. 
+
+For example, California is the most strict state for gun laws, and it has a ranking of 'Extremely Restrictive'. Wyoming is dead last for restrictions and has a ranking of 'Least Restrictive'.
 
 ```{r}
 #| warning: FALSE
@@ -214,7 +245,7 @@ gun_data <- result[[1]] |>
 ```{r}
 #| warning: FALSE
 #| message: FALSE
-#| echo: FALSE
+#| include: FALSE
 
 # merging categorical data to state coord info
 # Using pre-made us states and sf data tibbles from above!
@@ -238,8 +269,14 @@ full_cat_sf$ranking <- factor(full_cat_sf$ranking,
                                          "Least Restrictive"))
 ```
 
+### Gun Law: Static Plot
+
+Making a static plot of our gun law restrictiveness using the same process as we did for the numeric one, we get...
 
 ```{r, fig.cap = "Gun law restriveness across the contiguous United States. Data was sourced from Giffords Law Center and compiled by the World Population Review. States with the most gun law strictness tend to be on the east and west coast."}
+#| warning: FALSE
+#| message: FALSE
+#| echo: FALSE
 # Final cat. static plot
 full_cat_sf |>
   ggplot(mapping = aes(x = long, y = lat, group = group)) + 
@@ -269,6 +306,15 @@ states_cat <- states |>
   select(id, state, law_strength, ranking, geometry, long, lat) |>
   filter(state != "puerto rico", state != "district of columbia", state != "alaska")
 ```
+
+Unlike the murder rates map, there is a less clear pattern about gun law strictness. If you look at the east and west coasts you could allege that they have stricter policies, but I'm not quite sure why that would be. 
+
+When comparing to the previous murder rates map, there appears to be no clear connections to draw either. I assumed that states with strict regulations would have fewer associated murders, but Louisiana and Maryland are both states with high murder rates and slightly and extremely restrictive gun laws respectively. 
+
+Regardless, let's take a look at it with `leaflet`!
+
+
+### Gun Law: Interactive Plot
 
 ```{r}
 #| warning: FALSE
@@ -319,3 +365,9 @@ leaflet(states_cat) |>
   addLegend(pal = pal_cat, values = ~ranking, opacity = 0.7, title = NULL,
     position = "bottomright")
 ```
+
+Wow, cool! 
+
+# Conclusion:
+
+Despite my hypothesis that murder rates would have a strong, clear 'inverse' relationship found through these choropleths, there appear to be far more factors at play. In the future, I'll use a table that has gun deaths per state or mess around with other factors to narrow down a specific cause for murder rates being so high in specific states. 
