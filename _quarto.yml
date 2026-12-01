@@ -12,6 +12,10 @@ website:
         text: Home
       - mini_proj_one_kunsang.qmd
       - choropleths.qmd
+  page-footer:
+    right: |
+      Made with R and [Quarto!](https://quarto.org/)<br>
+      [Source Code at GitHub](https://github.com/kunsan2/SDS264_F26/tree/main/docs
 
 format:
   html:
